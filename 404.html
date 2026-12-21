@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>АИТЕХ</title><meta name="robots" content="noindex">
+<script>
+/* сайт работает на адресах вида /#/раздел: любой неизвестный путь отправляем на страницу 404 сайта */
+(function () {
+  var p = location.pathname.split('/').filter(Boolean);
+  var base = /\.github\.io$/.test(location.hostname) && p.length ? '/' + p[0] + '/' : '/';
+  location.replace(base + '#/404');
+})();
+</script></head><body></body></html>
