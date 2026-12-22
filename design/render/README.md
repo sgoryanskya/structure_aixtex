@@ -4,7 +4,9 @@
 
 1. Шрифт для текста на сообщениях: `it.ttf`, это `assets/fonts/inter-tight.woff2` с весом 520 (fontTools, `instantiateVariableFont`).
 2. Первый экран: `python wall.py hero one|off 1720 1480 56 hero-one.png 4`
-3. Сцена 5% → 95%: `python wall.py mom one|half|all 1720 1480 32 mom-one.png 4`
+   Слои для анимации «сообщения приходят по одному»: `python wall.py hero none 1720 1480 56 hero-none.png 4` (стена без главного сообщения и координаты всех сообщений), затем `python parts.py`. Получается `hero-parts.webp` и `parts.json`; координаты из него записаны в списке `P` в `assets/js/motion.js`, порядок строк задаёт порядок появления.
+3. Сцена 5% → 95%: `python wall.py mom off|one|all 1720 1480 48 mom-off.png 4`. Рядом с картинкой сохраняются координаты сообщений (`.json`): по ним `assets/js/motion.js` зажигает сообщения по одному.
+   Сцены «Как меняются коммерческие коммуникации»: `python people.py 1|2|3 1100 600 72 tl-1.png 4`.
 4. Продукты (первые экраны страниц и карточки): `python prodw.py scout|vop|zhdun 1640 1480 56 p-scout.png 4`
 5. Стеклянные иконки: `python icons.py scout|vop|zhdun|pub|nobase|stop|reach|radar|doc|link|tune|clock|ok 480 480 140 ic.png 1`
 6. Пара для «Как мы меняем логику продаж»: `python pair.py old|new 1240 640 120 logic.png 1`
