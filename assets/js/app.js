@@ -56,8 +56,8 @@
     const names = Object.keys(UC), lab = p => p === 'Виртуальный отдел продаж' ? 'виртуальный отдел продаж' : p;
     tabs.innerHTML = names.map((n, i) => `<button type="button" aria-pressed="${!i}" data-p="${n}">${n}</button>`).join('');
     sl.innerHTML = names.map(p => UC[p].map(u => `<article class="sl-c" data-p="${p}"><h3>${ty(u.t)}</h3>`
-      + `<dl><div class="${u.msg ? 'msg' : 'sig'}"><dt>Сигнал</dt><dd>${ty(u.sig)}</dd></div><div><dt>Действие</dt><dd>${ty(u.act)}</dd></div><div class="res"><dt>Результат</dt><dd>${ty(u.res)}</dd></div></dl>`
-      + (u.rep ? `<p class="sl-r"><b>В отчёте:</b> ${ty(u.rep.split(' · ').join(', '))}</p>` : '') + '</article>').join('')).join('');
+      + `<dl><div><dt>Сигнал</dt><dd>${ty(u.sig)}</dd></div><div><dt>Действие</dt><dd>${ty(u.act)}</dd></div><div class="res"><dt>Результат</dt><dd>${ty(u.res)}</dd></div></dl>`
+      + '</article>').join('')).join('');
     // какой продукт сейчас слева: его вкладка и ссылка
     sl.addEventListener('sl', e => {
       const p = e.detail.dataset.p; $$('button', tabs).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
@@ -72,7 +72,7 @@
     return `<div class="cz${on ? ' a' : ''}" data-k="${k}"><div class="card w1"><span class="x-k">${ty(d.eyebrow)}</span><h3>${ty(d.title)}</h3>`
       + `<b class="big">${d.big}</b><p class="what">${ty(d.what)}</p><p>${ty(d.why)}</p><div class="kp">${kp}</div></div>`
       + `<div class="card"><div class="fnl-h"><div><span class="x-k">Воронка</span><h3>${ty(d.name)}</h3></div><span class="pl0">${ty(d.pill)}</span></div>`
-      + `<ol class="fun">${st}</ol><p class="note2">Процент показывает долю от предыдущего шага</p></div></div>`;
+      + `<ol class="fun">${st}</ol></div></div>`;
   }
   $$('.cz-wrap').forEach(el => {
     const key = el.dataset.case || 'current';
