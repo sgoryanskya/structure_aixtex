@@ -14,6 +14,7 @@ if kind=='hero':
 else:
     T=["Нужна облачная АТС","Кто подключает интернет?","Ищем подрядчика","Посоветуйте банк","Нужен кассовый аппарат","Кто делает сайты?","Ищу бухгалтера","Где заказать доставку?","Нужна страховка","Кто ставит кондиционеры?","Ищем поставщика","Нужен юрист","Посоветуйте клинику","Кто возит грузы?"]
     rows=[[T[(r*5+c*3)%14] for c in range(6)] for r in range(11)];offs=[random.uniform(-1,1) for _ in rows]
+ALL=[]
 g=bpy.data.objects.new('g',None);bpy.context.collection.objects.link(g);y=0;gx,gy=.32,.3;n=0;tot=sum(map(len,rows));S=None
 one={(4,3),(7,2),(2,3)};ordr=list(range(tot));random.shuffle(ordr);half=set(ordr[:tot//2]);dark=set(ordr[-4:])
 for ri,r in enumerate(rows):
@@ -29,6 +30,7 @@ for ri,r in enumerate(rows):
         z=1.15 if star else random.uniform(-.25,.35)
         e.location=(x+ww/2,y-H/2+random.uniform(-.05,.05),z);e.rotation_euler=(0,0,0) if star else (random.uniform(-.05,.05),random.uniform(-.06,.06),random.uniform(-.02,.02));e.parent=g;x+=ww+gx
         if star:S=e
+    ALL+=[(s,q[0],q[1],q[2],t) for (s,q),t in zip(L,r)]
     y-=H+gy
 g.location=(0,-y/2,0);g.rotation_euler=(math.radians(-14),math.radians(-24),math.radians(5));bpy.context.view_layer.update()
 if kind=='hero':
@@ -36,4 +38,17 @@ if kind=='hero':
     if lit=='one': bulb(S)
 else: cam((.3,0,27),(.3,0,0),50*1.12,dof=27,f=2)
 area((-10,7,4),(0,0,0),7,360,(1,.97,.94),1.4);area((10,3,3.4),(1,0,0),1,520,(.93,.96,1),12);area((-2,14,9),(0,0,0),12,420,(1,1,1),2)
+import json
+from bpy_extras.object_utils import world_to_camera_view as wc
+sc=bpy.context.scene;bpy.context.view_layer.update();J=[]
+for star,e,ww,hh,t in ALL:
+    dd=.5 if star else .34;pts=[]
+    for sx in(-1,1):
+        for sy in(-1,1):
+            for sz in(-1,1):
+                v=wc(sc,sc.camera,e.matrix_world@Vector((sx*ww/2,sy*hh/2,sz*dd/2)));pts.append((round(v.x*w,1),round((1-v.y)*h,1)))
+    J.append(dict(star=star,t=t,p=pts))
+    if star and lit=="none":
+        for k in e.children:k.hide_render=True
+json.dump(J,open(out+".json","w"),ensure_ascii=False)
 render(out)

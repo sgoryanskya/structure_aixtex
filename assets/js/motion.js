@@ -18,11 +18,39 @@
     $$('.f,.s').forEach(f => { if (reduce) f.classList.add('in'); else io.observe(f); });
   })();
 
-  /* первый экран: среди чёрных сообщений загорается одно */
+  /* первый экран: сообщения приходят в чат по одному, последнее загорается. Один раз за визит */
   (function () {
     const v = $('#hx'); if (!v) return;
-    const on = $('.on', v), go = () => setTimeout(() => v.classList.add('lit'), reduce ? 0 : 900);
-    on.complete ? go() : on.addEventListener('load', go, { once: true });
+    const W = 1720, H = 1480, light = () => v.classList.add('done', 'lit');
+    // место в файле hero-parts.webp (x, y, ширина, высота) и на картинке; порядок в списке = порядок появления
+    const P = [[0,372,416,178,648,409,693,296],[0,720,412,159,823,996,687,265],[693,720,216,139,1360,365,360,232],[332,554,451,161,389,222,752,269],[0,1145,350,115,271,1063,584,192],[585,883,341,125,0,788,569,208],[420,372,364,177,1113,108,607,295],[269,883,312,131,178,524,520,218],[930,883,112,125,1533,1016,187,208],[0,554,328,162,742,47,546,270],[727,1145,222,111,644,1295,370,185],[736,1018,65,118,1612,708,108,196],[0,1018,277,123,1258,0,462,205],[281,1018,451,123,968,1275,752,205],[416,720,273,148,257,98,455,246],[0,883,265,131,0,346,441,218],[354,1145,369,112,36,1288,615,187],[0,0,1022,368,500,609,1022,368]];
+    const T = P.map((_, i) => i < 5 ? 200 + i * 300 : 1400 + (i - 4) * 100); T[P.length - 1] += 250;
+    const play = img => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); if (!g) return light();
+      c.setAttribute('aria-hidden', 'true'); $('.on', v).before(c);
+      const D = 620, end = T[T.length - 1] + D, out = t => 1 - (1 - t) ** 3; let t0 = 0;
+      const frame = now => {
+        t0 = t0 || now; const t = now - t0, r = Math.min(devicePixelRatio || 1, 2), w = Math.round(v.clientWidth * r), h = Math.round(v.clientHeight * r);
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+        const s = Math.max(w / W, h / H);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(s, 0, 0, s, (w - W * s) * .62, (h - H * s) * .52);
+        P.forEach(([ax, ay, aw, ah, x, y, pw, ph], i) => {
+          const k = (t - T[i]) / D; if (k <= 0) return;
+          const e = out(Math.min(k, 1)), z = .93 + .07 * e, dy = 34 * (1 - e), X = x + pw * (1 - z) / 2, Y = y + ph * (1 - z) / 2 + dy, put = () => g.drawImage(img, ax, ay, aw, ah, X, Y, pw * z, ph * z);
+          g.globalAlpha = Math.min(k * 2.2, 1); put();
+          const f = 1 - (t - T[i]) / 900; if (f > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = f * Math.min(k * 2.2, 1) * .9; put(); g.globalCompositeOperation = 'source-over'; }
+        });
+        if (t < end) requestAnimationFrame(frame);
+        else { light(); setTimeout(() => c.remove(), 1600); }
+      };
+      requestAnimationFrame(frame);
+    };
+    if (reduce) light();
+    else {
+      const img = new Image(); let ready = 0, late = 0; img.src = 'assets/img/hero-parts.webp';
+      const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); setTimeout(() => { if (!ready) { late = 1; light(); } }, 3000); img.decode().then(() => { ready = 1; if (!late) play(img); }, light); }, { threshold: .15 });
+      io.observe(v);
+    }
     if (reduce || !matchMedia('(hover:hover) and (min-width:1101px)').matches) return;
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
     const step = () => { x += (tx - x) * .07; y += (ty - y) * .07; v.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; raf = Math.abs(tx - x) + Math.abs(ty - y) > .05 ? requestAnimationFrame(step) : 0; };
