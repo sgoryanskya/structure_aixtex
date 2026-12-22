@@ -126,7 +126,7 @@
     const meta = $('#docMeta');
     if (id === 'scout-manual') meta.innerHTML = ty('Редакция от 19.11.2026. Руководство можно <a href="#" data-print>сохранить в PDF</a> или <a href="' + YA + '" target="_blank" rel="noopener">скачать файлом с Яндекс Диска</a>.');
     else meta.textContent = ty(d.m);
-    $('#docBody').textContent = d.html ? '' : ty(d.b || 'Текст документа появится после согласования.');
+    $('#docBody').textContent = d.html ? '' : ty(d.b || '');
     $('#docHtml').innerHTML = d.html || '';
     $('.doc').classList.toggle('is-man', id === 'scout-manual');
   }
