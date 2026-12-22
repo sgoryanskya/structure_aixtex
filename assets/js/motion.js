@@ -184,14 +184,14 @@
   /* анимация после подвала: много серых линий, одна оранжевая волна. Работает, только когда видна */
   (function () {
     const c = $('#tail'); if (!c) return;
-    const x = c.getContext('2d'); let W = 0, H = 0, raf = 0, vis = false;
-    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); draw(4000); };
+    const x = c.getContext('2d'); let W = 0, H = 0, k = 1, raf = 0, vis = false;
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; k = Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16); c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); draw(4000); };
     const draw = t => {
-      x.clearRect(0, 0, W, H); const st = W < 700 ? 7 : 9, n = Math.ceil(W / st), at = ((t / 9000) % 1.3 - .15) * W;
+      x.clearRect(0, 0, W, H); const st = (W < 700 ? 7 : 9) * k, n = Math.ceil(W / st), at = ((t / 9000) % 1.3 - .15) * W;
       for (let i = 0; i < n; i++) {
         const X = i * st + st / 2, u = i / n, a = Math.sin(u * 9 + t / 2600) * .5 + Math.sin(u * 23 - t / 3700) * .3 + Math.sin(u * 4 - t / 5200) * .2;
         const near = Math.exp(-Math.pow((X - at) / (W * .07), 2)), h = H * (.2 + .22 * (a + 1) / 2 + .5 * near);
-        x.fillStyle = near > .04 ? `rgba(255,94,26,${(.16 + .84 * near).toFixed(3)})` : 'rgba(255,255,255,.13)'; x.fillRect(X, H - h, 2, h);
+        x.fillStyle = near > .04 ? `rgba(255,94,26,${(.16 + .84 * near).toFixed(3)})` : 'rgba(255,255,255,.13)'; x.fillRect(X, H - h, 2 * k, h);
       }
     };
     const loop = t => { draw(t); if (vis) raf = requestAnimationFrame(loop); };

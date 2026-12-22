@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="UTF-8"><title>АИТЕХ</title><meta name="robots" content="noindex">
 <script>
-/* сайт работает на адресах вида /#/раздел: любой неизвестный путь отправляем на страницу 404 сайта */
+/* сайт работает на адресах вида /#/раздел: обычный путь превращаем в такой адрес, а неизвестный сайт сам покажет как 404 */
 (function () {
   var p = location.pathname.split('/').filter(Boolean);
   var base = /\.github\.io$/.test(location.hostname) && p.length ? '/' + p[0] + '/' : '/';
-  location.replace(base + '#/404');
+  /* прежние адреса сайта, например /ai_sales или /privacy, ведут на те же страницы нового */
+  var path = (base === '/' ? p : p.slice(1)).join('/').replace(/\.html?$/, '');
+  path = { privacy: 'documents/privacy', contact: 'contacts', requestdemo: 'contacts' }[path] || path;
+  location.replace(base + '#/' + (path || '404'));
 })();
 </script></head><body></body></html>
