@@ -318,15 +318,45 @@
   const navEl = $('.nav'), ind = $('.nav-ind');
   function moveInd(a) {
     if (!a || !navEl) { if (ind) ind.classList.remove('vis'); return; }
-    ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; ind.classList.add('vis');
+    ind.style.left = a.getBoundingClientRect().left - navEl.getBoundingClientRect().left + 'px'; ind.style.width = a.offsetWidth + 'px'; ind.classList.add('vis');
   }
-  function navInd() { moveInd($('.nav a.on')); }
+  function navInd() { moveInd($('.nav>a.on,.nav-g>a.on')); }
   if (navEl) {
-    $$('a', navEl).forEach(a => a.addEventListener('mouseenter', () => moveInd(a)));
+    $$('.nav>a,.nav-g>a').forEach(a => a.addEventListener('mouseenter', () => moveInd(a)));
     navEl.addEventListener('mouseleave', navInd);
     addEventListener('resize', navInd);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(navInd);
   }
+
+  /* ---------- меню «Решения»: список из трёх продуктов ---------- */
+  (function () {
+    const g = $('#navSol'); if (!g) return;
+    const top = $('.nav-l', g), links = $$('.nav-d a', g); let timer = 0;
+    const isOpen = () => g.classList.contains('open');
+    const set = v => { clearTimeout(timer); g.classList.toggle('open', v); top.setAttribute('aria-expanded', v); };
+    /* небольшая задержка: список не мигает, если курсор срезал угол или просто прошёл мимо */
+    const later = (v, ms) => { clearTimeout(timer); timer = setTimeout(() => set(v), ms); };
+    g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') later(true, 60); });
+    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') later(false, 180); });
+    /* касание: первое открывает список, второе ведёт на страницу решений */
+    let touch = false;
+    top.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse' && !isOpen(); });
+    top.addEventListener('click', e => { if (touch) { e.preventDefault(); touch = false; set(true); } });
+    document.addEventListener('pointerdown', e => { if (isOpen() && !g.contains(e.target)) set(false); });
+    /* клавиатура */
+    g.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) set(true); });
+    g.addEventListener('focusout', e => { if (!g.contains(e.relatedTarget)) set(false); });
+    document.addEventListener('keydown', e => {
+      if (!isOpen()) { if (e.key === 'ArrowDown' && document.activeElement === top) { e.preventDefault(); set(true); } return; }
+      if (e.key === 'Escape') { const inside = g.contains(document.activeElement); if (inside) top.focus(); set(false); return; }
+      if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !g.contains(document.activeElement)) return;
+      e.preventDefault();
+      const all = [top, ...links], i = all.indexOf(document.activeElement), n = all.length;
+      all[(i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n].focus();
+    });
+    links.concat(top).forEach(a => a.addEventListener('click', e => { if (!e.defaultPrevented) { set(false); a.blur(); } }));
+    addEventListener('hashchange', () => set(false));
+  })();
 
   /* ---------- мягкое появление плашек при прокрутке ---------- */
   const RV_SEL = '.tiles>div,.tiles>a,.facts>div,.panel,.modes>div,.chat3>div,.feat2>div,.dlg2>div,.prod,.ucg>.uc,.inds li,.timeline3>div,.approach>div,.flowN li,.q,.plt,.case,.spl,.pcard,.vsp,.segp';
@@ -372,7 +402,7 @@
     document.body.classList.toggle('is-home', path === '/');
     if (view.dataset.title) document.title = view.dataset.title;
     const sec = view.dataset.sec || '';
-    $$('[data-nav]').forEach(a => { const on = a.dataset.nav === sec; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('[data-nav]').forEach(a => { const on = a.dataset.nav.split(' ').includes(sec); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', a.getAttribute('href') === '#' + path ? 'page' : 'true'); else a.removeAttribute('aria-current'); });
     closeMenu();
     $$('.scn', view).forEach(s => fit(prep(s)));
     const t = anchor && view.querySelector('#' + CSS.escape(anchor));

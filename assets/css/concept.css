@@ -14,7 +14,7 @@
   --d:'Sofia Sans Extra Condensed','Arial Narrow','Inter Tight',sans-serif;
   --max:1680px;--gut:clamp(20px,2.4vw,44px);
   --sp:clamp(88px,10.5vw,176px);--hd:clamp(40px,5vw,84px);
-  --r1:0px;--r2:0px;--r3:0px;--gap:4px;
+  --r1:0px;--r2:0px;--r3:0px;--rb:12px;--gap:4px;
   --out:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.77,0,.175,1);
   --hair:none;--hair-d:none;--lift:none;
 }
@@ -46,7 +46,7 @@ html{scrollbar-color:#77767a #0B0B0C;background:#0B0B0C}
   .sec .w>.hd:has(>.lead)>.tl{grid-column:2;justify-self:start}
 }
 
-/* ---------- прямые углы ---------- */
+/* ---------- прямые углы у кадров и карточек (кнопки скруглены ниже) ---------- */
 .btn,.pill,.chips span,.plt,.spl,.spl-v,.case,.case .why,.uc,.uc .res,.pcard,.pcard-v,.prod,.prod .go,.vsp,.segp,.mflow>div,.mo2-r,.mo-steps2 li,
 .how2-caps,.how2-st,.lists2>div,.how2-tabs,.how2.show .how2-tabs button,.sc-tabs,.sc-tabs button,.sc-list,.sc-list button,.sc-card,.cz-tabs,.cz-tabs button,
 .filt,.filt button,.q,.kv,.docs,.cmp,.cmp-m>*,.panel,.tiles>div,.tiles>a,.facts>div,.inds li,.flowN li,.steps2 li,.pilot2,.pilot-bar div,.try2,.try,.cta-pl,
@@ -88,15 +88,50 @@ html{scrollbar-color:#77767a #0B0B0C;background:#0B0B0C}
 .hdr-tel:hover{background:var(--sgl)}
 .hdr-r .btn{padding:0 20px;font-size:15px}
 .logo-w,.logo{font-family:var(--d);font-weight:800;letter-spacing:.01em}
-.logo{font-size:31px;gap:10px}
+.logo{font-size:38px}
 .logo-m .lm-b{fill:var(--sg)}
-.ftr .logo{font-size:44px}
-.mnav-top .logo{font-size:30px}
+.ftr .logo{font-size:56px}
+.mnav-top .logo{font-size:34px}
 .mnav{background:var(--g0)}
 .mnav-p b{font-size:clamp(38px,10vw,56px);line-height:.9}
 .mnav-p span{font-size:15px;color:var(--st)}
-@media (max-width:1399px){.hdr-tel{padding:0;width:44px}}
-@media (min-width:701px) and (max-width:1240px){.hdr-tel{width:auto;padding:0 16px 0 14px}}
+@media (max-width:720px){.hdr-tel{padding:0;width:44px}}
+@media (min-width:721px){.hdr-tel{width:auto;padding:0 16px 0 14px}.hdr-tel span{display:inline}}
+
+@media (max-width:700px){.rep-v .ui-row:has(>.st+.st){flex-wrap:wrap}}
+/* логотип: надпись, «АИ» оранжевым */
+.logo{gap:0}
+.logo .logo-w b{color:var(--sg);font-weight:800}
+
+/* ---------- меню «Решения» ---------- */
+.nav-g{position:relative}
+.nav-l{display:inline-flex;align-items:center;gap:7px}
+.nav-l svg{width:12px;height:12px;transition:transform .22s var(--out)}
+.nav-g.open .nav-l{color:#fff}
+.nav-g.open .nav-l svg{transform:rotate(180deg)}
+.nav-d{position:absolute;z-index:5;top:100%;left:-10px;width:430px;padding-top:12px;visibility:hidden;opacity:0;transform:translateY(-6px) scale(.985);transform-origin:64px 0;pointer-events:none;
+  transition:opacity .12s ease,transform .12s ease,visibility 0s .12s}
+.nav-g.open .nav-d{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .24s var(--out),visibility 0s}
+.nav-d ul{display:grid;gap:2px;margin:0;padding:8px;list-style:none;border-radius:20px;background:#fff;box-shadow:0 24px 60px -18px rgba(0,0,0,.45),0 0 0 1px rgba(11,11,12,.06)}
+.nav .nav-d a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;padding:8px 16px 8px 8px;border-radius:13px;color:var(--g0);white-space:normal;transition:background-color .15s ease}
+.nav-i{display:block;height:72px;border-radius:10px;background:var(--pc);overflow:hidden;transition:background-color .15s ease}
+.nav-i img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;mix-blend-mode:multiply}
+.nav-t{display:grid;gap:5px}
+.nav-t b{font-family:var(--d);font-weight:800;text-transform:uppercase;font-size:26px;line-height:.9;letter-spacing:0}
+.nav-t span{font-size:15px;line-height:1.3;color:var(--sl);letter-spacing:-.01em}
+.nav .nav-d a:hover,.nav .nav-d a:focus-visible{background:var(--pc);color:var(--g0)}
+.nav .nav-d a:hover .nav-i,.nav .nav-d a:focus-visible .nav-i{background:#fff}
+.nav .nav-d a.on b{color:var(--sgt)}
+.nav .nav-d a:focus-visible{outline:2px solid var(--sg);outline-offset:-2px}
+.mnav-h{display:block;padding:0 0 14px;font-size:17px;color:var(--st);text-decoration:none}
+
+/* ---------- кнопки и переключатели: скруглённые углы ---------- */
+.btn,.prod .go,.hdr-tel,.burger,.mnav-x,.cx-x,.fab,.sc-tabs button,.cz-tabs button,.filt button,.how2.show .how2-tabs button,.try2 .acts .tl::before{border-radius:var(--rb)!important}
+.cta-pl .end-c a.big,.cta-pl .end-c .btn{border-radius:16px!important}
+.how2.show .how2-tabs button{overflow:hidden}
+.cx-p{border-radius:24px!important}
+.ub{border-radius:6px!important}
+@media (max-width:1100px){.show:not(.how2) .show-l button{border-radius:var(--rb)!important}}
 
 /* =====================================================================
    КАДР 1. Из шума в сигнал
@@ -579,7 +614,7 @@ a.panel{transition:background-color .2s ease,color .2s ease}
 .show:not(.how2) .show-r{background:#050505 url(../img/art/beam.webp) 74% 50%/auto 165% no-repeat}
 .show:not(.how2) .cur-l{background:none!important}
 .show:not(.how2) .cur-l::before,.show:not(.how2) .cur-l::after{display:none}
-.show:not(.how2) .show-l button,.modes .sw,.modes .sw i{border-radius:0!important}
+.modes .sw{border-radius:9px!important}.modes .sw i{border-radius:7px!important}
 .show-l button b{font-size:clamp(18px,1.45vw,23px);letter-spacing:-.025em;font-weight:560}
 .view[data-route="/contacts"] .kv{grid-template-columns:max-content minmax(0,1fr)}
 .view[data-route="/contacts"] .panels2 .h2{font-size:clamp(52px,5.4vw,100px)}
@@ -634,7 +669,7 @@ a.panel{transition:background-color .2s ease,color .2s ease}
   :root{--sp:clamp(80px,22vw,104px)}
   .h2{font-size:clamp(40px,12.4vw,64px)}
   .hero:not(.home-hero) .h1{font-size:clamp(42px,12vw,60px)}
-  .logo{font-size:28px}
+  .logo{font-size:34px}
   .home-hero .hero-in{min-height:100svh}
   .home-hero .hero-v{height:37svh;min-height:270px}
   .home-hero .h1{font-size:min(13.2vw,60px);line-height:.88}
@@ -703,6 +738,7 @@ a.panel{transition:background-color .2s ease,color .2s ease}
 .fab{transition:opacity .2s ease,visibility .2s}
 .at-cta .fab{opacity:0!important;visibility:hidden;pointer-events:none}
 @media (prefers-reduced-motion:reduce){
+  .nav-d,.nav-g.open .nav-d{transform:none}
   .js-cut .h2.cut{clip-path:none;transform:none}
   .hero-art canvas{display:none}
 }
