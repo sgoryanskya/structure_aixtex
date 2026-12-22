@@ -195,4 +195,26 @@
   }
   addEventListener('hashchange', route);
   route();
+
+  /* ---------- cookie и Яндекс.Метрика ----------
+     Счётчик включается только после «Принять» и только на рабочем домене, чтобы просмотры черновика не портили статистику. */
+  const YM = 102938224, LIVE = /^(www\.)?aixtex\.ru$/.test(location.hostname), ck = $('#ck'), CK = 'ax-cookie';
+  const read = () => { try { return localStorage.getItem(CK); } catch (e) { return null; } };
+  const metrika = () => {
+    if (!LIVE || window.ym) return;
+    window.ym = function () { (window.ym.a = window.ym.a || []).push(arguments); }; window.ym.l = Date.now();
+    const j = document.createElement('script'); j.async = true; j.src = 'https://mc.yandex.ru/metrika/tag.js'; document.head.append(j);
+    window.ym(YM, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true, trackHash: true });
+  };
+  if (ck) {
+    const was = read(); if (was === '1') metrika(); else if (was === null) ck.hidden = false;
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-ck-open]')) { ck.hidden = false; $('[data-ck]', ck).focus(); return; }
+      const c = e.target.closest('[data-ck]'); if (!c) return;
+      const yes = c.dataset.ck === '1'; try { localStorage.setItem(CK, yes ? '1' : '0'); } catch (e) {}
+      ck.hidden = true; window['disableYaCounter' + YM] = !yes;
+      if (yes) metrika();
+      else document.cookie.split(';').map(x => x.split('=')[0].trim()).filter(x => x.startsWith('_ym')).forEach(n => ['', '; domain=.aixtex.ru'].forEach(d => { document.cookie = n + '=; Max-Age=0; path=/' + d; }));
+    });
+  }
 })();
