@@ -15,14 +15,15 @@
   /* кадр появляется один раз */
   $$('.f').forEach(f => { if (reduce) { f.classList.add('in'); return; } seen(f, .18, v => { if (v) f.classList.add('in'); }); });
 
-  /* первый экран: поток → сигнал → ответ → клиент */
+  /* первый экран: среди чёрных сообщений загорается одно */
   (function () {
-    const c = $('#clip'); if (!c) return;
-    if (reduce) { c.dataset.s = 3; return; }
-    let t = [];
-    const run = () => { t.forEach(clearTimeout); c.removeAttribute('data-s'); t = [[60, 0], [2100, 1], [3500, 2], [5200, 3]].map(([ms, s]) => setTimeout(() => { c.dataset.s = s; }, ms)); };
-    let on = false;
-    seen(c, .3, v => { if (v && !on) { on = true; run(); } });
+    const v = $('#hx'); if (!v) return;
+    const on = $('.on', v), go = () => setTimeout(() => v.classList.add('lit'), reduce ? 0 : 900);
+    on.complete ? go() : on.addEventListener('load', go, { once: true });
+    if (reduce || !matchMedia('(hover:hover) and (min-width:1101px)').matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const step = () => { x += (tx - x) * .07; y += (ty - y) * .07; v.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; raf = Math.abs(tx - x) + Math.abs(ty - y) > .05 ? requestAnimationFrame(step) : 0; };
+    v.parentElement.addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * -18; ty = (e.clientY / innerHeight - .5) * -12; if (!raf) raf = requestAnimationFrame(step); });
   })();
 
   /* 5% → 95% */
@@ -32,7 +33,7 @@
     const V = [5, 50, 95], C = ['аудитории готовы купить прямо сейчас', 'остальных прогреваем полезными ответами', 'аудитории знают о вас, когда потребность появляется'];
     let cur = 5, raf = 0, tm = [];
     const set = p => {
-      m.dataset.p = p; b.forEach((x, k) => x.setAttribute('aria-selected', k === p)); cap.textContent = C[p];
+      m.dataset.p = m.closest('.f').dataset.p = p; b.forEach((x, k) => x.setAttribute('aria-selected', k === p)); cap.textContent = C[p];
       const to = p === 1 ? 95 : V[p]; cancelAnimationFrame(raf);
       if (reduce) { cur = to; n.textContent = to + '%'; return; }
       const from = cur, t0 = performance.now();
