@@ -196,7 +196,7 @@
     closeMenu();
     const t = anchor && view.querySelector('#' + CSS.escape(anchor));
     const de = document.documentElement; de.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); de.style.scrollBehavior = '';
-    if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - (parseInt(getComputedStyle(de).getPropertyValue('--hh')) || 72) - 8, behavior: reduce ? 'auto' : 'smooth' }), 60);
+    if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - ($('.hdr').offsetHeight || 72) - 8, behavior: reduce ? 'auto' : 'smooth' }), 60);
   }
   addEventListener('hashchange', route);
   route();
