@@ -49,19 +49,20 @@
     }
   });
 
+  const icon = p => P_BY_NAME[p] === 'virtual-sales' ? 'vop' : P_BY_NAME[p];
+
   /* ---------- сценарии (главная) ---------- */
   (function () {
-    const tabs = $('#scTabs'), sl = $('#scSl'), go = $('#scGo');
+    const tabs = $('#scTabs'), sl = $('#scSl');
     if (!tabs || !sl || typeof UC === 'undefined') return;
-    const names = Object.keys(UC), lab = p => p === 'Виртуальный отдел продаж' ? 'виртуальный отдел продаж' : p;
+    const names = Object.keys(UC);
     tabs.innerHTML = names.map((n, i) => `<button type="button" aria-pressed="${!i}" data-p="${n}">${n}</button>`).join('');
-    sl.innerHTML = names.map(p => UC[p].map(u => `<article class="sl-c" data-p="${p}"><h3>${ty(u.t)}</h3>`
-      + `<dl><div><dt>Сигнал</dt><dd>${ty(u.sig)}</dd></div><div><dt>Действие</dt><dd>${ty(u.act)}</dd></div><div class="res"><dt>Результат</dt><dd>${ty(u.res)}</dd></div></dl>`
+    sl.innerHTML = names.map(p => UC[p].map(u => `<article class="sl-c" data-p="${p}"><div class="sl-t"><h3>${ty(u.t)}</h3><img src="assets/img/ic-${icon(p)}.webp" width="480" height="480" alt="" loading="lazy" decoding="async"></div>`
+      + `<dl><div class="sig${u.msg ? ' bq' : ''}"><dt>Сигнал</dt><dd>${ty(u.sig)}</dd></div><div><dt>Действие</dt><dd>${ty(u.act)}</dd></div><div class="res"><dt>Результат</dt><dd>${ty(u.res)}</dd></div></dl>`
       + '</article>').join('')).join('');
-    // какой продукт сейчас слева: его вкладка и ссылка
+    // какой продукт сейчас слева: его вкладка
     sl.addEventListener('sl', e => {
       const p = e.detail.dataset.p; $$('button', tabs).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
-      go.href = PRODUCTS[P_BY_NAME[p]].route; go.textContent = 'Как работает ' + lab(p);
     });
   })();
 
@@ -89,7 +90,7 @@
   const ucCard = (u, p, showP) => {
     const sig = u.msg ? `<span class="bubq">${ty(u.sig)}</span>` : ty(u.sig);
     const pn = showP ? `<span class="x-k"><a href="${PRODUCTS[P_BY_NAME[p]].route}">${p}</a></span>` : '';
-    return `<div class="card uc">${pn}<h3>${ty(u.t)}</h3><p class="sig">${sig}</p><p class="act">${ty(u.act)}</p><p class="res">${ty(u.res)}</p></div>`;
+    return `<div class="card uc"><img class="uc-i" src="assets/img/ic-${icon(p)}.webp" width="480" height="480" alt="" loading="lazy" decoding="async">${pn}<h3>${ty(u.t)}</h3><p class="sig">${sig}</p><p class="act">${ty(u.act)}</p><p class="res">${ty(u.res)}</p></div>`;
   };
   $$('.ucg[data-uc]').forEach(el => { const p = el.dataset.uc; el.innerHTML = UC[p].map(u => ucCard(u, p, false)).join(''); });
   (function () {

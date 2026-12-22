@@ -44,7 +44,7 @@ else:
     def spot(loc,to,e,col,ang):
         l=bpy.data.lights.new('s','SPOT');l.energy=e;l.color=col;l.spot_size=math.radians(ang);l.spot_blend=1;l.shadow_soft_size=1.1;o=bpy.data.objects.new('s',l);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
     spot((-5,6,9),(.6,-.4,-3.2),4200,(1,.93,.88),40);spot((1.5,-7,1.5),(.6,-1.6,-3.2),1100,(1,.3,.08),80)
-    e,ww,hh=msg("23:40",1.55,K,mat('tt',color=(.42,.42,.41,1),rough=.7),d=.5,bev=.16,padx=.6,pady=.5,r=.6);e.location=(-.15,1.5,-1.9);e.rotation_euler=(math.radians(-4),math.radians(-10),math.radians(3))
+    e,ww,hh=msg("23:40",1.3,K,mat('tt',color=(.42,.42,.41,1),rough=.7),d=.5,bev=.16,padx=.6,pady=.5,r=.6);e.location=(-.25,2.2,-1.9);e.rotation_euler=(math.radians(-4),math.radians(-10),math.radians(3))
     B=bpy.data.objects.new('B',None);bpy.context.collection.objects.link(B)
     # купол звонка телом вращения
     import bmesh
@@ -62,7 +62,7 @@ else:
     lathe(prof,oo);D=mat('d',color=(.02,.02,.021,1),rough=.3,coat=.8,coatr=.06)
     lathe([(0,.0),(.13,0),(.13,.3),(.13,.34),(.0,.36)],D).location=(0,0,1.42);lathe([(0,.18),(.22,.17),(.34,.1),(.36,0),(.3,-.08),(0,-.09)],D).location=(0,0,1.82)
     lathe([(0,.1),(1.7,.1),(1.86,.06),(1.92,-.06),(1.92,-.3),(1.86,-.4),(0,-.41)],D).location=(0,0,-.2)
-    B.rotation_euler=(math.radians(-66),0,0);B.rotation_euler=(math.radians(-62),math.radians(0),math.radians(-9));B.location=(.35,-1.35,.4)
+    B.rotation_euler=(math.radians(-66),0,0);B.rotation_euler=(math.radians(-62),math.radians(0),math.radians(-9));B.location=(.3,-.95,.4)
     cam((0,.25,17),(0,.25,0),92*.902)
 area((-9,7,5),(0,0,0),6,420,(1,.97,.94),1.4);area((10,3,3.4),(1,0,0),1,520,(.93,.96,1),12);area((-2,13,9),(0,0,0),11,420,(1,1,1),2)
 render(out)
