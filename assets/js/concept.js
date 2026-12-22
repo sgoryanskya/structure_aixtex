@@ -17,6 +17,11 @@
     $$('.sec .h2').forEach(function (h) { h.classList.add('cut'); hio.observe(h.parentElement); });
   }
 
+  /* плавающая кнопка не перекрывает кнопки финального кадра */
+  if ('IntersectionObserver' in window && $('.cta-sec')) new IntersectionObserver(function (es) {
+    root.classList.toggle('at-cta', es[0].isIntersecting);
+  }, { rootMargin: '0px 0px -30% 0px' }).observe($('.cta-sec'));
+
   /* ---------- первый кадр: импульсы бегут по волокнам ---------- */
   (function () {
     var box = $('.hero-art'), cv = box && $('canvas', box), im = box && $('img', box);
