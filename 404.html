@@ -7,7 +7,7 @@
   var base = /\.github\.io$/.test(location.hostname) && p.length ? '/' + p[0] + '/' : '/';
   /* прежние адреса сайта, например /ai_sales или /privacy, ведут на те же страницы нового */
   var path = (base === '/' ? p : p.slice(1)).join('/').replace(/\.html?$/, '');
-  if (path === 'privacy') path = 'documents/privacy';
+  path = { privacy: 'documents/privacy', contact: 'contacts', requestdemo: 'contacts' }[path] || path;
   location.replace(base + '#/' + (path || '404'));
 })();
 </script></head><body></body></html>
