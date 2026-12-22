@@ -58,7 +58,7 @@
     card.innerHTML = names.map(p => UC[p].map((u, i) => {
       const rep = u.rep ? `<div><small>В отчёте</small><div class="chips">${u.rep.split(' · ').map(x => `<span>${ty(x)}</span>`).join('')}</div></div>` : '<span></span>';
       const row = (k, v, c) => `<div class="${c || ''}"><dt>${k}</dt><dd>${ty(v)}</dd></div>`;
-      return `<div class="sc-in" data-p="${p}" data-i="${i}"><h3>${ty(u.t)}</h3><dl class="sc-r">${row('Сигнал', u.sig)}${row('Действие', u.act)}${row('Результат', u.res, 'res')}</dl>`
+      return `<div class="sc-in" data-p="${p}" data-i="${i}"><h3>${ty(u.t)}</h3><dl class="sc-r">${row('Сигнал', u.sig, u.msg ? 'msg' : '')}${row('Действие', u.act, 'act')}${row('Результат', u.res, 'res')}</dl>`
         + `<div class="sc-foot">${rep}<a class="btn btn-s" href="${PRODUCTS[P_BY_NAME[p]].route}">Как работает ${lab(p)}</a></div></div>`;
     }).join('')).join('');
     function show() {

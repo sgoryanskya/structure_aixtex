@@ -22,7 +22,7 @@ for ri,r in enumerate(rows):
     for ci,t in enumerate(r):
         if t=='*': L.append((1,msg(Q,.46,O if lit=='one' else K,TW if lit=='one' else TK,d=.5,bev=.15,padx=.46,pady=.4,r=.5)))
         else:
-            on=kind=='mom' and ((ri,ci) in one or lit=='half' and n in half or lit=='all' and n not in dark); e=msg(t,.4,O if on else K,TW if on else TK); L.append((0,e)); 
+            on=kind=='mom' and (lit!='off' and (ri,ci) in one or lit=='half' and n in half or lit=='all' and n not in dark); e=msg(t,.4,O if on else K,TW if on else TK); L.append((0,e)); 
             if on and (ri,ci) in one: bulb(e[0],-.5,60 if lit=='one' else 20,.6)
         n+=1
     H=max(q[1][2] for q in L);W=sum(q[1][1] for q in L)+gx*(len(L)-1);x=-W/2+offs[ri]

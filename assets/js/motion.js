@@ -57,6 +57,10 @@
     v.parentElement.addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * -18; ty = (e.clientY / innerHeight - .5) * -12; if (!raf) raf = requestAnimationFrame(step); });
   })();
 
+  /* кнопки: заливка расходится от того места, где вошёл курсор, и уходит туда, где он вышел */
+  const spot = e => { const b = e.target.closest && e.target.closest('.btn'); if (!b || b.contains(e.relatedTarget)) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); };
+  document.addEventListener('pointerover', spot); document.addEventListener('pointerout', spot);
+
   /* Вкладки. Ничего не листается само: переключает только читатель, мышью, пальцем, стрелками или кнопками «вперёд» и «назад» */
   const tablist = (b, show) => {
     let cur = 0; b = [...b];
@@ -79,7 +83,51 @@
   });
   $$('[data-tabs]').forEach(r => { const p = $$('[role=tabpanel]', r); tablist($$('[role=tab]', r), k => p.forEach((e, i) => { e.hidden = i !== k; })); });
   $$('[data-rpx]').forEach(r => { const p = $$('.rpt', r); tablist($$('.rpx-b [role=tab]', r), k => p.forEach((e, i) => { e.hidden = i !== k; })); });
-  $$('#mom').forEach(m => { const f = m.closest('.f'); tablist($$('.mom-s button', m), k => { f.dataset.p = k; }); });
+  /* 5% и 95%: сначала один за другим загораются три запроса, потом свет расходится по всей стене.
+     Показ идёт один раз, дальше стену переключают карточки 5% и 95% */
+  $$('#mom').forEach(m => {
+    const f = m.closest('.f'), v = $('.mom-v', f), [, one, all] = $$('img', v), W = 1720, H = 1480;
+    // контуры сообщений на картинке: горячее или нет, затем точки
+    const M = [[0,-166,336,-157,260,118,205,137,219,130,297,-145,348],[0,98,273,104,191,374,139,392,153,387,237,117,285],[0,372,223,375,136,651,88,666,102,665,192,389,235],[0,652,177,652,88,1112,-10,1124,6,1127,100,668,190],[0,1123,71,1123,-24,1564,-101,1570,-81,1573,18,1134,88],[0,1587,-88,2193,-232,2207,-127,2208,-105,1601,28,1593,9],[0,-72,415,-63,334,203,298,221,310,214,393,-51,426],[0,186,369,188,282,462,234,479,245,478,334,205,379],[0,469,325,471,236,720,192,734,207,733,298,485,338],[0,732,288,735,198,1106,125,1119,141,1119,235,748,302],[0,1114,207,1115,112,1493,43,1501,62,1504,161,1127,224],[0,1511,33,1901,-40,1904,-22,1913,86,1525,152,1517,136],[0,-24,506,-20,421,253,376,271,386,270,474,-3,514],[0,253,461,258,373,524,321,543,334,540,425,274,472],[0,560,432,565,342,877,288,893,302,890,395,578,444],[1,894,384,897,290,1253,227,1265,243,1266,341,910,397],[0,1274,220,1653,155,1661,170,1667,276,1288,333,1276,321],[0,1673,149,2030,90,2043,200,2042,218,1685,271,1681,254],[0,-227,636,-216,556,107,504,128,515,120,600,-203,645],[0,127,597,134,513,482,446,502,457,498,547,149,607],[0,493,549,496,458,875,393,892,405,891,502,512,558],[0,885,479,885,380,1252,324,1264,336,1267,441,901,490],[0,1286,338,1674,290,1679,304,1684,412,1298,453,1288,441],[0,1692,280,2155,215,2169,332,2166,345,1704,402,1701,390],[0,13,725,20,641,385,589,404,598,399,688,35,733],[0,358,668,359,574,727,529,742,538,743,635,376,675],[1,752,635,756,539,1237,480,1249,492,1250,595,769,645],[0,1251,467,1797,396,1801,408,1810,520,1266,582,1255,573],[0,-170,832,-159,744,50,727,71,735,62,825,-148,839],[0,46,814,52,724,363,683,382,692,379,785,67,820],[0,374,794,380,699,683,658,701,668,698,767,395,802],[0,692,761,693,660,1018,630,1029,638,1031,743,707,768],[0,1045,639,1580,565,1590,577,1597,686,1061,750,1046,741],[0,1603,571,2137,507,2150,629,2150,638,1618,692,1611,685],[0,-167,943,-157,854,99,835,121,842,112,934,-144,949],[0,115,933,121,840,405,807,425,814,422,911,137,938],[0,420,908,424,810,738,789,753,796,751,897,438,913],[0,728,880,732,775,1015,758,1029,766,1027,874,744,886],[0,1039,865,1041,760,1489,733,1496,744,1498,855,1051,874],[0,1506,721,1956,682,1959,692,1969,812,1520,843,1511,835],[0,-142,1049,-131,959,196,944,216,951,208,1044,-119,1054],[0,205,1041,210,946,514,924,532,930,529,1029,226,1045],[1,500,1026,504,923,822,904,838,910,837,1016,519,1030],[0,842,909,1218,879,1230,886,1234,997,858,1020,843,1016],[0,1238,879,1671,850,1678,855,1686,975,1255,996,1242,993],[0,1696,848,2164,816,2166,826,2178,953,1709,975,1701,968],[0,-297,1177,-286,1089,4,1075,25,1080,16,1172,-274,1181],[0,-37,1165,-29,1071,367,1064,387,1067,382,1167,-14,1167],[0,363,1149,370,1049,811,1037,825,1042,822,1148,382,1153],[0,832,1145,832,1038,1290,1019,1303,1023,1306,1137,849,1147],[0,1314,1028,1757,1007,1763,1013,1771,1135,1328,1148,1317,1144],[0,-35,1292,-27,1194,219,1185,242,1189,236,1291,-11,1294],[0,248,1294,254,1194,702,1183,717,1186,716,1291,268,1295],[0,707,1188,1126,1178,1138,1179,1142,1294,1129,1295,707,1295],[0,1149,1178,1735,1179,1741,1181,1746,1306,1740,1306,1149,1291],[0,-210,1399,-201,1306,45,1305,69,1307,61,1407,37,1408],[0,12,1411,23,1311,254,1314,275,1317,266,1423,244,1423],[0,289,1417,298,1315,647,1322,666,1324,660,1432,311,1419],[0,653,1421,658,1312,1017,1319,1031,1320,1029,1437,1014,1438],[0,1035,1328,1398,1326,1410,1328,1414,1453,1402,1454,1035,1444],[0,1420,1324,2082,1341,2091,1476,1422,1448]].map(([hot, ...p]) => {
+      const q = []; for (let i = 0; i < p.length; i += 2) q.push([p[i], p[i + 1]]);
+      const X = q.map(a => a[0]), Y = q.map(a => a[1]), x = Math.max(0, Math.min(...X)), y = Math.max(0, Math.min(...Y));
+      return { hot, q, x, y, w: Math.min(W, Math.max(...X)) - x, h: Math.min(H, Math.max(...Y)) - y, a: 0, fl: 0 };
+    }), hot = M.filter(k => k.hot);
+    M.forEach(k => { k.far = Math.min(...hot.map(o => Math.hypot(k.x + k.w / 2 - o.x - o.w / 2, (k.y + k.h / 2 - o.y - o.h / 2) * 1.3))); });
+    let c = null, g = null, raf = 0, run = 0, begun = false, ready = reduce, timer = 0;
+    const settle = k => { f.dataset.s = k; };
+    const draw = () => {
+      const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(v.clientWidth * r), h = Math.round(v.clientHeight * r), s = Math.max(w / W, h / H);
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(s, 0, 0, s, (w - W * s) / 2, (h - H * s) / 2);
+      M.forEach(k => {
+        if (k.a <= .004) return;
+        g.save(); g.beginPath(); k.q.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.closePath(); g.clip();
+        const put = () => g.drawImage(k.hot && f.dataset.p === '0' ? one : all, k.x, k.y, k.w, k.h, k.x, k.y, k.w, k.h);
+        g.globalAlpha = k.a; put(); if (k.fl > .01) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = k.fl * .55; put(); }
+        g.restore();
+      });
+    };
+    const to = (p, first) => {
+      cancelAnimationFrame(raf); if (!ready || !begun) return; if (!c) return settle(p);
+      delete f.dataset.s;
+      M.forEach(k => { const t = p || k.hot ? 1 : 0; k.from = k.a; k.goal = t; k.at = t ? (k.hot ? (first ? 250 + hot.indexOf(k) * 520 : 0) : 120 + k.far * 1.7) : 500 - Math.min(480, k.far * .45); k.d = t ? 520 : 420; });
+      const t0 = performance.now(), id = ++run, end = Math.max(...M.map(k => k.at + Math.max(k.d, 900)));
+      const tick = now => {
+        if (id !== run) return; const t = now - t0;
+        M.forEach(k => { const e = Math.min(1, Math.max(0, (t - k.at) / k.d)); k.a = k.from + (k.goal - k.from) * (1 - (1 - e) ** 3); k.fl = k.goal && !k.from && e ? Math.max(0, 1 - (t - k.at) / 900) : 0; });
+        draw(); if (t < end) raf = requestAnimationFrame(tick); else settle(p);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const step = tablist($$('.mom-s button', m), k => { f.dataset.p = k; to(k); }), stop = () => clearTimeout(timer);
+    ['pointerdown', 'keydown'].forEach(e => m.addEventListener(e, stop));
+    if (reduce) { begun = true; settle(0); return; }
+    one.loading = all.loading = 'eager';
+    const load = Promise.all([one.decode(), all.decode()]).then(() => { c = document.createElement('canvas'); g = c.getContext('2d'); if (g) v.append(c); else c = null; }, () => { c = null; }).then(() => { ready = true; });
+    const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); load.then(() => { begun = true; to(+f.dataset.p, true); if (f.dataset.p === '0') timer = setTimeout(() => step(1), 4200); }); }, { threshold: .45 });
+    io.observe(v); addEventListener('resize', () => { if (c && begun && f.dataset.s) draw(); });
+  });
   $$('[data-md]').forEach(m => {
     const b = $$('[role=radio]', m), set = (k, focus) => { m.dataset.md = k; b.forEach((e, i) => { e.setAttribute('aria-checked', i === k); e.tabIndex = i === k ? 0 : -1; }); if (focus) b[k].focus(); };
     b.forEach((e, i) => { e.addEventListener('click', () => set(i)); e.addEventListener('keydown', ev => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: 2, ArrowLeft: 2 }[ev.key]; if (d) { ev.preventDefault(); set((i + d) % 3, true); } }); });
