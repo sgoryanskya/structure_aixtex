@@ -50,15 +50,11 @@
       const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); setTimeout(() => { if (!ready) { late = 1; light(); } }, 3000); img.decode().then(() => { ready = 1; if (!late) play(img); }, light); }, { threshold: .15 });
       io.observe(v);
     }
-    if (reduce || !matchMedia('(hover:hover) and (min-width:1101px)').matches) return;
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-    const step = () => { x += (tx - x) * .07; y += (ty - y) * .07; v.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; raf = Math.abs(tx - x) + Math.abs(ty - y) > .05 ? requestAnimationFrame(step) : 0; };
-    v.parentElement.addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * -18; ty = (e.clientY / innerHeight - .5) * -12; if (!raf) raf = requestAnimationFrame(step); });
   })();
 
-  /* кнопки: заливка расходится от того места, где вошёл курсор, и уходит туда, где он вышел */
+  /* кнопки: заливка мягко расходится от того места, где вошёл курсор */
   const spot = e => { const b = e.target.closest && e.target.closest('.btn'); if (!b || b.contains(e.relatedTarget)) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); };
-  document.addEventListener('pointerover', spot); document.addEventListener('pointerout', spot);
+  document.addEventListener('pointerover', spot);
 
   /* Вкладки. Ничего не листается само: переключает только читатель, мышью, пальцем, стрелками или кнопками «вперёд» и «назад» */
   const tablist = (b, show) => {
@@ -74,11 +70,25 @@
     });
     go(0); return d => go(cur + d);
   };
-  $$('.rpt,.wrk').forEach(r => {
+  $$('.rpt').forEach(r => {
     const p = $$('[role=tabpanel]', r), pg = $('.rpt-pg', r), v = $('.rpt-v', r);
     const step = tablist($$('[role=tab]', r), k => { p.forEach((e, i) => e.classList.toggle('a', i === k)); if (v) v.scrollTop = 0; if (pg) $('span', pg).textContent = `${k + 1} из ${p.length}`; });
     if (pg) $$('button', pg).forEach(x => x.addEventListener('click', () => step(+x.dataset.d)));
     seen(r, .2, on => { if (on) r.classList.add('on'); });
+  });
+  /* «Как устроена работа». На компьютере слева все шаги, справа картинка текущего: блок стоит на экране, шаги переключает прокрутка или клик.
+     На телефоне и планшете это обычный список, который раскрывается по нажатию */
+  $$('.wrk').forEach(r => {
+    const I = $$('.wk-i', r), B = I.map(x => $('button', x)), f = r.closest('.f-how'), big = matchMedia('(min-width:1101px)'), n = I.length; let cur = 0;
+    const put = (i, on) => { I[i].classList.toggle('a', on); B[i].setAttribute('aria-expanded', on); };
+    const set = k => { cur = k; I.forEach((x, i) => put(i, i === k)); };
+    B.forEach((b, i) => b.addEventListener('click', () => {
+      if (!big.matches) return put(i, !I[i].classList.contains('a'));
+      if (f && f.classList.contains('pin')) window.axGo(f._y0 + f._len * (i + .5) / n); else set(i);
+    }));
+    B.forEach((b, i) => b.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && B[i + d]) { e.preventDefault(); B[i + d].focus({ preventScroll: true }); if (big.matches) B[i + d].click(); } }));
+    if (f) { f._n = n; f.addEventListener('pin', e => { const k = Math.min(n - 1, Math.floor(e.detail * n)); if (k !== cur) set(k); }); }
+    big.addEventListener('change', () => set(cur)); set(0);
   });
   $$('[data-tabs]').forEach(r => { const p = $$('[role=tabpanel]', r); tablist($$('[role=tab]', r), k => p.forEach((e, i) => { e.hidden = i !== k; })); });
   $$('[data-rpx]').forEach(r => { const p = $$('.rpt', r); tablist($$('.rpx-b [role=tab]', r), k => p.forEach((e, i) => { e.hidden = i !== k; })); });
@@ -168,33 +178,6 @@
     inp.forEach(i => i.addEventListener('input', run)); run();
   });
 
-  /* первые экраны внутренних страниц. Сцена никогда не пустеет: меняется состояние, а не окно */
-  const scene = (el, run) => { let ts = []; const at = (t, fn) => ts.push(setTimeout(fn, t)), stop = () => { ts.forEach(clearTimeout); ts = []; }; seen(el, .3, v => { stop(); if (v) run(at, stop); }); return stop; };
-  $$('[data-fx=cases]').forEach(el => {
-    const D = JSON.parse(el.dataset.d), b = $$('button', el), li = $$('li', el), n = $('.hw-n b', el), w = $('.hw-n span', el); let cur = 0;
-    const show = k => { cur = k; const d = D[k]; n.textContent = d.b; w.textContent = d.w; li.forEach((l, i) => { const s = d.s[i]; l.children[0].textContent = s[0]; l.children[2].textContent = s[1]; l.children[3].textContent = s[2]; }); };
-    tablist(b, k => { if (k !== cur) show(k); });
-    seen(el, .2, v => { if (v) el.classList.add('on'); });
-  });
-  $$('[data-fx=split]').forEach(el => {
-    const a = $$('.sys li', el), t = $$('.team li', el), all = [...a, ...t];
-    if (reduce) { all.forEach(x => x.classList.add('v')); return; }
-    const run = at => { a.forEach((x, i) => at(500 + i * 620, () => x.classList.add('v'))); t.forEach((x, i) => at(3300 + i * 420, () => x.classList.add('v'))); at(8800, () => { all.forEach((x, i) => at(i * 60, () => x.classList.remove('v'))); at(900, () => run(at)); }); };
-    scene(el, at => { all.forEach(x => x.classList.remove('v')); run(at); });
-  });
-  $$('[data-fx=chat]').forEach(el => {
-    const p = $$('.hw-log p', el), log = $('.hw-log div', el), inp = $('.hw-in span', el), full = p.map(x => x.textContent), ph = 'Сообщение';
-    inp.textContent = ph; if (reduce) return;
-    const put = (i, cls) => {
-      const h = log.offsetHeight; p[i].hidden = false; p[i].className = p[i].className.split(' ')[0] + (cls ? ' ' + cls : '');
-      const d = log.offsetHeight - h; if (d > 0) log.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.22,.8,.3,1)' });
-    };
-    const say = (at, t, i) => { const s = full[i], step = 34; at(t, () => { el.classList.add('typ'); }); for (let k = 1; k <= s.length; k++) at(t + k * step, () => { inp.textContent = s.slice(0, k); inp.scrollLeft = 9999; }); const e = t + s.length * step + 350; at(e, () => { inp.textContent = ph; el.classList.remove('typ'); put(i, 'new'); }); return e; };
-    const ans = (at, t, i) => { at(t, () => { p[i].innerHTML = '<s></s><s></s><s></s>'; put(i, 'dots new'); }); at(t + 1300, () => { p[i].textContent = full[i]; put(i); }); return t + 1300; };
-    const run = at => { log.classList.remove('out'); p.forEach((x, i) => { x.hidden = i > 0; x.textContent = full[i]; x.className = x.className.split(' ')[0]; }); inp.textContent = ph; let t = ans(at, 700, 1); t = say(at, t + 1500, 2); t = ans(at, t + 500, 3); at(t + 4200, () => log.classList.add('out')); at(t + 4700, () => run(at)); };
-    scene(el, run);
-  });
-
   /* ДВИЖЕНИЕ ОТ ПРОКРУТКИ. Положение каждого элемента считается от того, где он на экране, а не от таймера:
      листаешь быстрее, собирается быстрее, остановился, и оно остановилось. Меняются только transform, opacity и clip-path.
      add(кого, функция(p от 0 до 1), {a, b}): a и b = где на экране верх элемента в начале и в конце (доля высоты экрана) */
@@ -246,7 +229,7 @@ const top = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.of
     });
 
     /* большие панели разворачиваются из глубины и встают ровно */
-    $$('.wrk-v,.rpt,.wk3,.pl,.dm').forEach(c => add(c, p => {
+    $$('.rpt,.wk3,.pl,.dm').forEach(c => add(c, p => {
       if (p >= 1) return clear(c, 'transform', 'opacity', 'transformOrigin'); const z = 1 - out(p);
       c.style.transformOrigin = '50% 0'; c.style.transform = `perspective(1400px) translate3d(0,${(70 * z).toFixed(1)}px,0) rotateX(${((wide.matches ? 26 : 12) * z).toFixed(2)}deg) scale(${(1 - .12 * z).toFixed(4)})`; c.style.opacity = cl(p * 2.6).toFixed(3);
     }, { a: 1, b: .46 }));
@@ -265,7 +248,7 @@ const top = el => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.of
     }, { a: 0, b: -1, both: 1 }); });
 
     /* закреплённые блоки: высота = экран + путь, внутри всё стоит, событие pin передаёт долю пути */
-    const P = [[$('.f-mom'), () => vh * .85], [$('.f-scen'), f => Math.max(vh * .6, f._dist() * 1.05)]].filter(x => x[0]);
+    const P = [[$('.f-mom'), () => vh * .85], [$('.f-scen'), f => Math.max(vh * .6, f._dist() * 1.05)], ...$$('.f-how').map(f => [f, () => vh * .42 * f._n])].filter(x => x[0]);
     const can = f => { const w = $('.w', f); return wide.matches && matchMedia('(hover:hover) and (pointer:fine)').matches && w.scrollHeight <= vh + 2; };
     const measure = () => {
       vh = innerHeight; vw = innerWidth; root.classList.add('mz');
