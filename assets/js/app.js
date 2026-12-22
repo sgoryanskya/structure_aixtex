@@ -51,24 +51,18 @@
 
   /* ---------- сценарии (главная) ---------- */
   (function () {
-    const tabs = $('#scTabs'), list = $('#scList'), card = $('#scCard');
-    if (!tabs || typeof UC === 'undefined') return;
-    const names = Object.keys(UC); let prod = names[0], idx = 0;
-    const lab = p => p === 'Виртуальный отдел продаж' ? 'виртуальный отдел продаж' : p;
-    card.innerHTML = names.map(p => UC[p].map((u, i) => {
-      const rep = u.rep ? `<div><small>В отчёте</small><div class="chips">${u.rep.split(' · ').map(x => `<span>${ty(x)}</span>`).join('')}</div></div>` : '<span></span>';
-      const row = (k, v, c) => `<div class="${c || ''}"><dt>${k}</dt><dd>${ty(v)}</dd></div>`;
-      return `<div class="sc-in" data-p="${p}" data-i="${i}"><h3>${ty(u.t)}</h3><dl class="sc-r">${row('Сигнал', u.sig, u.msg ? 'msg' : '')}${row('Действие', u.act, 'act')}${row('Результат', u.res, 'res')}</dl>`
-        + `<div class="sc-foot">${rep}<a class="btn btn-s" href="${PRODUCTS[P_BY_NAME[p]].route}">Как работает ${lab(p)}</a></div></div>`;
-    }).join('')).join('');
-    function show() {
-      tabs.innerHTML = names.map(n => `<button type="button" role="tab" aria-selected="${n === prod}" data-p="${n}">${n}</button>`).join('');
-      list.innerHTML = UC[prod].map((u, i) => `<button type="button" role="tab" aria-selected="${i === idx}" data-i="${i}">${ty(u.t)}</button>`).join('');
-      $$('.sc-in', card).forEach(c => c.classList.toggle('a', c.dataset.p === prod && +c.dataset.i === idx));
-    }
-    tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prod = b.dataset.p; idx = 0; show(); });
-    list.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; idx = +b.dataset.i; show(); });
-    show();
+    const tabs = $('#scTabs'), sl = $('#scSl'), go = $('#scGo');
+    if (!tabs || !sl || typeof UC === 'undefined') return;
+    const names = Object.keys(UC), lab = p => p === 'Виртуальный отдел продаж' ? 'виртуальный отдел продаж' : p;
+    tabs.innerHTML = names.map((n, i) => `<button type="button" aria-pressed="${!i}" data-p="${n}">${n}</button>`).join('');
+    sl.innerHTML = names.map(p => UC[p].map(u => `<article class="sl-c" data-p="${p}"><h3>${ty(u.t)}</h3>`
+      + `<dl><div class="${u.msg ? 'msg' : 'sig'}"><dt>Сигнал</dt><dd>${ty(u.sig)}</dd></div><div><dt>Действие</dt><dd>${ty(u.act)}</dd></div><div class="res"><dt>Результат</dt><dd>${ty(u.res)}</dd></div></dl>`
+      + (u.rep ? `<p class="sl-r"><b>В отчёте:</b> ${ty(u.rep.split(' · ').join(', '))}</p>` : '') + '</article>').join('')).join('');
+    // какой продукт сейчас слева: его вкладка и ссылка
+    sl.addEventListener('sl', e => {
+      const p = e.detail.dataset.p; $$('button', tabs).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
+      go.href = PRODUCTS[P_BY_NAME[p]].route; go.textContent = 'Как работает ' + lab(p);
+    });
   })();
 
   /* ---------- кейсы с воронкой ---------- */

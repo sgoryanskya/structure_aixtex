@@ -134,6 +134,48 @@
     set(+m.dataset.md);
   });
 
+  /* лента карточек: листается вправо сама, по одной. Замирает под курсором и вне экрана,
+     останавливается совсем, как только читатель листает сам или нажал паузу */
+  $$('.sl').forEach(sl => {
+    const c = $$('.sl-c', sl), f = sl.closest('.f'), bar = $('.sl-b i', f), nav = $$('.sl-n button', f), tabs = $$('.tabs button', f), [pause, prev, next] = nav;
+    let cur = -1, raf = 0, timer = 0, vis = false, hover = false, stopped = reduce, moving = false;
+    sl.addEventListener('sl', e => c.forEach(x => x.classList.toggle('on', x === e.detail)));
+    const max = () => sl.scrollWidth - sl.clientWidth, pos = i => Math.min(max(), c[i].offsetLeft - c[0].offsetLeft);
+    const near = () => { const x = sl.scrollLeft; let b = 0; c.forEach((e, i) => { if (Math.abs(e.offsetLeft - c[0].offsetLeft - x) < Math.abs(c[b].offsetLeft - c[0].offsetLeft - x)) b = i; }); return b; };
+    const sync = () => {
+      const m = max(), x = sl.scrollLeft; bar.style.transform = `scaleX(${m > 0 ? Math.max(.06, (x + sl.clientWidth) / sl.scrollWidth) : 1})`;
+      prev.disabled = x < 4; next.disabled = x > m - 4; const k = near(); if (k !== cur && !moving && !(x > m - 4 && cur > k)) { cur = k; sl.dispatchEvent(new CustomEvent('sl', { detail: c[k] })); }
+    };
+    const to = (i, ms = 900) => {
+      cancelAnimationFrame(raf); i = Math.max(0, Math.min(c.length - 1, i)); const a = sl.scrollLeft, d = pos(i) - a; cur = i; sl.dispatchEvent(new CustomEvent('sl', { detail: c[i] }));
+      if (reduce) { sl.scrollLeft = a + d; return; }
+      moving = true; sl.classList.add('go'); const t0 = performance.now(), ease = k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+      const tick = t => { const k = Math.min(1, Math.max(0, t - t0) / ms); sl.scrollLeft = a + d * ease(k); if (k < 1) raf = requestAnimationFrame(tick); else { moving = false; sl.classList.remove('go'); sync(); } };
+      raf = requestAnimationFrame(tick);
+    };
+    const plan = () => { clearTimeout(timer); if (stopped || !vis || hover) return; timer = setTimeout(() => { if (sl.scrollLeft > max() - 4) return stop(); to(near() + 1, 1100); plan(); }, 4200); };
+    const halt = () => { cancelAnimationFrame(raf); moving = false; sl.classList.remove('go'); };
+    const stop = () => { stopped = true; clearTimeout(timer); f.classList.add('sl-off'); pause.setAttribute('aria-pressed', 'true'); pause.setAttribute('aria-label', 'Листать дальше'); };
+    if (stopped) stop();
+    pause.addEventListener('click', () => { if (!stopped) return stop(); stopped = false; f.classList.remove('sl-off'); pause.setAttribute('aria-pressed', 'false'); pause.setAttribute('aria-label', 'Остановить листание'); to(sl.scrollLeft > max() - 4 ? 0 : near() + 1); plan(); });
+    [prev, next].forEach(b => b.addEventListener('click', () => { stop(); to((moving ? cur : near()) + +b.dataset.d, 650); }));
+    tabs.forEach(b => b.addEventListener('click', () => { stop(); to(c.findIndex(e => e.dataset.p === b.dataset.p), 900); }));
+    sl.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); stop(); to((moving ? cur : near()) + d, 650); } });
+    sl.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { halt(); stop(); } }, { passive: true });
+    sl.addEventListener('touchstart', () => { halt(); stop(); }, { passive: true });
+    sl.addEventListener('pointerenter', () => { hover = true; plan(); }); sl.addEventListener('pointerleave', () => { hover = false; plan(); });
+    // перетаскивание мышью
+    let x0 = 0, s0 = 0, drag = false;
+    sl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; halt(); stop(); drag = true; x0 = e.clientX; s0 = sl.scrollLeft; });
+    addEventListener('pointermove', e => { if (!drag) return; const d = x0 - e.clientX; if (Math.abs(d) > 4) sl.classList.add('go', 'grab'); sl.scrollLeft = s0 + d; });
+    addEventListener('pointerup', e => { if (!drag) return; drag = false; sl.classList.remove('grab'); const d = x0 - e.clientX; if (Math.abs(d) > 4) to(Math.abs(d) > 60 ? near() + (sl.scrollLeft - (c[near()].offsetLeft - c[0].offsetLeft) > 40 && d > 0 ? 1 : 0) : near(), 500); });
+    sl.addEventListener('scroll', sync, { passive: true }); new ResizeObserver(sync).observe(sl);
+    seen(sl, .5, v => { vis = v; plan(); });
+  });
+
+  /* «сейчас» и «мы»: сообщения слева идут, только пока блок на экране */
+  $$('.vs').forEach(v => seen(v, .1, on => v.classList.toggle('live', on)));
+
   /* расчёт в отчёте Скаута: клиенты в месяц × доля покупок × чек × срок, по трём направлениям из отчёта */
   $$('[data-calc]').forEach(c => {
     const L = [[59, 670], [12, 500], [36, 1500]], o = k => $(`[data-o=${k}]`, c), inp = $$('input', c);
@@ -156,6 +198,8 @@
     const tick = t => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? z[1] + (A + (B - A) * e).toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + z[3] : to; if (k < 1) el._r = requestAnimationFrame(tick); };
     el._r = requestAnimationFrame(tick);
   };
+  /* крупные цифры кейсов набегают один раз */
+  if (!reduce) $$('.cs .big').forEach(el => { const t = el.textContent, io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); count(el, t); } }, { threshold: .6 }); io.observe(el); });
   $$('[data-fx=cases]').forEach(el => {
     const D = JSON.parse(el.dataset.d), b = $$('button', el), li = $$('li', el), n = $('.hw-n b', el), w = $('.hw-n span', el); let cur = 0;
     const show = k => { cur = k; const d = D[k]; count(n, d.b); w.textContent = d.w; li.forEach((l, i) => { const s = d.s[i]; l.children[0].textContent = s[0]; count(l.children[2], s[1]); l.children[3].textContent = s[2]; }); };
