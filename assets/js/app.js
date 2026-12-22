@@ -68,9 +68,9 @@
       x1 = Math.max(x1, el.offsetLeft + el.offsetWidth); y1 = Math.max(y1, el.offsetTop + el.offsetHeight);
     });
     if (x1 < x0) { x0 = 0; y0 = 0; x1 = st.dw; y1 = st.dh; }
-    const bw = x1 - x0, bh = y1 - y0, pad = stg.classList.contains('stg') ? Math.min(40, W * .06) : 0;
+    const bw = x1 - x0, bh = y1 - y0, pad = stg.classList.contains('stg') ? (W < 560 ? 10 : Math.min(40, W * .06)) : 0;
     let s = Math.min((W - 2 * pad) / bw, ((H || bh) - 2 * pad) / bh, 1.12);
-    s = Math.max(W < 560 ? .58 : .46, s);
+    s = Math.max(.46, s);
     st.s = s;
     let left = (W - bw * s) / 2 - x0 * s, top = H ? (H - bh * s) / 2 - y0 * s : -y0 * s;
     if (bw * s > W - 2 * pad) left = pad - x0 * s;
@@ -187,7 +187,19 @@
     function run() { tm.forEach(clearTimeout); tm = []; phase(0); if (reduce) { phase(2); return; }
       tm.push(setTimeout(() => phase(1), 2800), setTimeout(() => phase(2), 5600), setTimeout(() => vis && run(), 11000)); }
     phase(0);
-    if (io) new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis) run(); else { tm.forEach(clearTimeout); phase(0); } }), { threshold: .35 }).observe(box);
+    /* ручной режим: сценой управляет прокрутка (concept.js) */
+    let manual = false, shown = '';
+    window.axMoment = {
+      manual(v) { manual = v; tm.forEach(clearTimeout); tm = []; shown = ''; if (!v) { phase(0); if (vis || reduce) run(); } },
+      value(n, p) {
+        const key = n + ':' + p; if (key === shown) return; shown = key;
+        num.textContent = n + '%'; cap.textContent = caps[p];
+        steps.forEach((s, k) => s.classList.toggle('a', k === p));
+        const hot = new Set(SEED), rank = rest.slice(0, Math.max(0, n - 5)); rank.forEach(k => hot.add(k));
+        dots.forEach((d, k) => d.setAttribute('class', hot.has(k) ? 'h' : ''));
+      }
+    };
+    if (io) new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (manual) return; if (vis) run(); else { tm.forEach(clearTimeout); phase(0); } }), { threshold: .35 }).observe(box);
     else run();
   })();
 
