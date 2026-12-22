@@ -5,9 +5,9 @@
 1. Шрифт для текста на сообщениях: `it.ttf`, это `assets/fonts/inter-tight.woff2` с весом 520 (fontTools, `instantiateVariableFont`).
 2. Первый экран: `python wall.py hero one|off 1720 1480 56 hero-one.png 4`
 3. Сцена 5% → 95%: `python wall.py mom one|half|all 1720 1480 32 mom-one.png 4`
-4. Продукты: `python prod.py scout|vop|zhdun 1100 1240 56 scout.png 4`
-5. Стеклянные иконки (меню и «Да, это законно»): `python icons.py scout|vop|zhdun|pub|nobase|stop 480 480 140 ic.png 1`
+4. Продукты (первые экраны страниц и карточки): `python prodw.py scout|vop|zhdun 1640 1480 56 p-scout.png 4`
+5. Стеклянные иконки: `python icons.py scout|vop|zhdun|pub|nobase|stop|reach|radar|doc|link|tune|clock|ok 480 480 140 ic.png 1`
 6. Пара для «Как мы меняем логику продаж»: `python pair.py old|new 1240 640 120 logic.png 1`
 
 Последние числа: ширина, высота, качество, файл, число потоков. Готовый PNG кладётся на фон #080706 и сохраняется в WebP; иконки и пара сохраняются с прозрачностью. На первом экране всё вокруг главного сообщения дополнительно размыто.
-Тексты сообщений задаются прямо в `wall.py` и `prod.py`.
+Тексты сообщений задаются прямо в `wall.py` и `prodw.py`.

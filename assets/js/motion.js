@@ -1,4 +1,4 @@
-/* АИТЕХ: движение. Плавная прокрутка колесом, появление кадров, ролик первого экрана, сцена 5% → 95% */
+/* АИТЕХ: движение и вкладки. Плавная прокрутка колесом, появление разделов, отчёт, расчёт, сцены первых экранов */
 (function () {
   const root = document.documentElement, $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -12,8 +12,11 @@
 
   const seen = (el, th, fn) => new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting)), { threshold: th }).observe(el);
 
-  /* кадр появляется один раз */
-  $$('.f').forEach(f => { if (reduce) { f.classList.add('in'); return; } seen(f, .18, v => { if (v) f.classList.add('in'); }); });
+  /* раздел появляется один раз */
+  (function () {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    $$('.f,.s').forEach(f => { if (reduce) f.classList.add('in'); else io.observe(f); });
+  })();
 
   /* первый экран: среди чёрных сообщений загорается одно */
   (function () {
@@ -26,26 +29,46 @@
     v.parentElement.addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * -18; ty = (e.clientY / innerHeight - .5) * -12; if (!raf) raf = requestAnimationFrame(step); });
   })();
 
-  /* 5% → 95%: две карточки переключают стену сообщений */
-  (function () {
-    const m = $('#mom'); if (!m) return;
-    const f = m.closest('.f'), b = $$('.mom-s button', m); let tm = 0, done = false;
-    const set = p => { f.dataset.p = p; b.forEach((x, k) => x.setAttribute('aria-selected', k === p)); };
-    set(0);
-    b.forEach((x, k) => x.addEventListener('click', () => { done = true; clearTimeout(tm); set(k); }));
-    if (!reduce) seen(m, .6, v => { if (v && !done) { done = true; tm = setTimeout(() => set(1), 3200); } });
-  })();
-
-  /* разделы, которые сменяются сами, пока читатель не выберет свой: отчёт и «Как устроена работа» */
-  $$('.rpt,.wrk').forEach(r => {
-    const b = $$('[role=tab]', r), p = $$('[role=tabpanel]', r); let cur = 0, tm = 0, vis = false, hand = false;
-    const show = k => { cur = k; b.forEach((e, i) => { e.setAttribute('aria-selected', i === k); e.tabIndex = i === k ? 0 : -1; }); p.forEach((e, i) => e.classList.toggle('a', i === k)); };
-    const next = () => { clearTimeout(tm); r.classList.toggle('play', vis && !hand && !reduce); if (vis && !hand && !reduce) tm = setTimeout(() => { show((cur + 1) % p.length); next(); }, 5200); };
+  /* Вкладки. Ничего не листается само: переключает только читатель, мышью, пальцем, стрелками или кнопками «вперёд» и «назад» */
+  const tablist = (b, show) => {
+    let cur = 0; b = [...b];
+    const go = (k, focus) => {
+      cur = (k + b.length) % b.length; b.forEach((e, i) => { e.setAttribute('aria-selected', i === cur); e.tabIndex = i === cur ? 0 : -1; }); show(cur);
+      const e = b[cur], p = e.parentElement; if (p.scrollWidth > p.clientWidth + 4) p.scrollTo({ left: e.offsetLeft - (p.clientWidth - e.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      if (focus) e.focus({ preventScroll: true });
+    };
     b.forEach((e, i) => {
-      e.addEventListener('click', () => { hand = true; show(i); next(); });
-      e.addEventListener('keydown', ev => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key]; if (!d) return; ev.preventDefault(); hand = true; show((i + d + b.length) % b.length); b[cur].focus(); next(); });
+      e.addEventListener('click', () => go(i));
+      e.addEventListener('keydown', ev => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key]; if (d) { ev.preventDefault(); go(cur + d, true); } });
     });
-    show(0); seen(r, .35, v => { vis = v; if (v) r.classList.add('on'); next(); });
+    go(0); return d => go(cur + d);
+  };
+  $$('.rpt,.wrk').forEach(r => {
+    const p = $$('[role=tabpanel]', r), pg = $('.rpt-pg', r), v = $('.rpt-v', r);
+    const step = tablist($$('[role=tab]', r), k => { p.forEach((e, i) => e.classList.toggle('a', i === k)); if (v) v.scrollTop = 0; if (pg) $('span', pg).textContent = `${k + 1} из ${p.length}`; });
+    if (pg) $$('button', pg).forEach(x => x.addEventListener('click', () => step(+x.dataset.d)));
+    seen(r, .2, on => { if (on) r.classList.add('on'); });
+  });
+  $$('[data-tabs]').forEach(r => { const p = $$('[role=tabpanel]', r); tablist($$('[role=tab]', r), k => p.forEach((e, i) => { e.hidden = i !== k; })); });
+  $$('[data-rpx]').forEach(r => { const p = $$('.rpt', r); tablist($$('.rpx-b [role=tab]', r), k => p.forEach((e, i) => { e.hidden = i !== k; })); });
+  $$('#mom').forEach(m => { const f = m.closest('.f'); tablist($$('.mom-s button', m), k => { f.dataset.p = k; }); });
+  $$('[data-md]').forEach(m => {
+    const b = $$('[role=radio]', m), set = (k, focus) => { m.dataset.md = k; b.forEach((e, i) => { e.setAttribute('aria-checked', i === k); e.tabIndex = i === k ? 0 : -1; }); if (focus) b[k].focus(); };
+    b.forEach((e, i) => { e.addEventListener('click', () => set(i)); e.addEventListener('keydown', ev => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: 2, ArrowLeft: 2 }[ev.key]; if (d) { ev.preventDefault(); set((i + d) % 3, true); } }); });
+    set(+m.dataset.md);
+  });
+
+  /* расчёт в отчёте Скаута: клиенты в месяц × доля покупок × чек × срок, по трём направлениям из отчёта */
+  $$('[data-calc]').forEach(c => {
+    const L = [[59, 670], [12, 500], [36, 1500]], o = k => $(`[data-o=${k}]`, c), inp = $$('input', c);
+    const word = (n, a, b, d) => { const x = n % 100, y = n % 10; return x > 10 && x < 20 ? d : y === 1 ? a : y > 1 && y < 5 ? b : d; };
+    const run = () => {
+      const v = Object.fromEntries(inp.map(i => [i.dataset.k, +i.value])), year = L.reduce((s, [n, r]) => s + n * r, 0) * v.p / 100 * v.t * 12, n = Math.round(107 * v.p / 100);
+      o('y').textContent = (year / 1e6).toFixed(1).replace('.', ',') + '\u00a0млн\u00a0₽'; o('c').textContent = n; o('p').textContent = v.p + '%'; o('t').textContent = `${v.t}\u00a0${word(v.t, 'месяц', 'месяца', 'месяцев')}`;
+      o('c').nextSibling.textContent = ' ' + word(n, 'новый клиент', 'новых клиента', 'новых клиентов') + ' в\u00a0месяц';
+      inp.forEach(i => i.style.setProperty('--v', (i.value - i.min) / (i.max - i.min) * 100 + '%'));
+    };
+    inp.forEach(i => i.addEventListener('input', run)); run();
   });
 
   /* первые экраны внутренних страниц. Сцена никогда не пустеет: меняется состояние, а не окно */
@@ -58,11 +81,10 @@
     el._r = requestAnimationFrame(tick);
   };
   $$('[data-fx=cases]').forEach(el => {
-    const D = JSON.parse(el.dataset.d), b = $$('button', el), li = $$('li', el), n = $('.hw-n b', el), w = $('.hw-n span', el); let cur = 0, hand = false;
-    const show = k => { cur = k; const d = D[k]; b.forEach((x, i) => x.setAttribute('aria-selected', i === k)); count(n, d.b); w.textContent = d.w; li.forEach((l, i) => { const s = d.s[i]; l.children[0].textContent = s[0]; count(l.children[2], s[1]); l.children[3].textContent = s[2]; }); };
-    b.forEach((x, k) => x.addEventListener('click', () => { hand = true; show(k); }));
-    if (reduce) { el.classList.add('on'); return; }
-    scene(el, at => { el.classList.add('on'); const go = () => at(5200, () => { if (hand) return; show((cur + 1) % 3); go(); }); go(); });
+    const D = JSON.parse(el.dataset.d), b = $$('button', el), li = $$('li', el), n = $('.hw-n b', el), w = $('.hw-n span', el); let cur = 0;
+    const show = k => { cur = k; const d = D[k]; count(n, d.b); w.textContent = d.w; li.forEach((l, i) => { const s = d.s[i]; l.children[0].textContent = s[0]; count(l.children[2], s[1]); l.children[3].textContent = s[2]; }); };
+    tablist(b, k => { if (k !== cur) show(k); });
+    seen(el, .2, v => { if (v) el.classList.add('on'); });
   });
   $$('[data-fx=split]').forEach(el => {
     const a = $$('.sys li', el), t = $$('.team li', el), all = [...a, ...t];

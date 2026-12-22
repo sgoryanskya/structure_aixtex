@@ -54,6 +54,41 @@ elif kind=='nobase':
     B=emp();B.rotation_euler=R(-66,0,0);B.location=(-.25,.1,-.3)
     for i in range(3): cyl(GL,1.6,.78,.2,B).location=(0,0,(i-1)*1.0)
     e=emp();e.location=(1.15,-1.05,1.7);e.rotation_euler=R(-8,-18,0);c=cyl(O,1.02,.5,.18,e);k=bar(W,1.15,e,0,.32,.2);k.location=(0,0,.27)
+elif kind=='reach':
+    g=emp();g.rotation_euler=R(-22,-16,0)
+    ob('primitive_uv_sphere_add',GL,g,radius=1.35,segments=96,ring_count=48)
+    t=ob('primitive_torus_add',O,g,major_radius=2.02,minor_radius=.17,major_segments=160,minor_segments=32);t.rotation_euler=R(68,14,0)
+    q=ob('primitive_uv_sphere_add',W,g,radius=.36,segments=48,ring_count=24);q.location=(1.55,.35,1.25)
+elif kind=='radar':
+    g=emp();g.rotation_euler=R(-46,0,-14);g.location=(0,-.1,0)
+    cyl(GL,2.05,.5,.18,g).location=(0,0,-.3)
+    for r in(.75,1.4): ob('primitive_torus_add',W,g,major_radius=r,minor_radius=.06,major_segments=128,minor_segments=20).location=(0,0,.02)
+    q=ob('primitive_uv_sphere_add',O,g,radius=.55,segments=64,ring_count=32);q.location=(.75,.75,.5)
+    q=ob('primitive_uv_sphere_add',W,g,radius=.2,segments=32,ring_count=16);q.location=(0,0,.1)
+elif kind=='doc':
+    a=emp();a.rotation_euler=R(-10,-20,5);b=slab(rr(2.8,3.7,.5),.6,.2,GL);b.parent=a
+    for i,w_ in enumerate((1.7,1.7,1.05)):
+        k=slab(rr(w_,.26,.12),.16,.05,W);k.parent=a;k.location=((w_-1.7)/2,.95-i*.62,.34)
+    e=emp();e.location=(1.05,-1.15,1.1);e.rotation_euler=R(-10,-20,5);cyl(O,.88,.5,.18,e)
+    for ang,L_,x,y in((45,.95,.13,.04),(-45,.52,-.26,-.1)):
+        k=bar(W,L_,e,ang,.22,.18);k.location=(x,y,.3)
+elif kind=='link':
+    a=emp();a.rotation_euler=R(-20,-22,24)
+    t=ob('primitive_torus_add',O,a,major_radius=1.2,minor_radius=.36,major_segments=128,minor_segments=40);t.location=(-.95,0,0)
+    t=ob('primitive_torus_add',GL,a,major_radius=1.2,minor_radius=.36,major_segments=128,minor_segments=40);t.location=(.95,0,0);t.rotation_euler=R(62,0,0)
+elif kind=='tune':
+    a=emp();a.rotation_euler=R(-10,-20,5)
+    for i,x in enumerate((.9,-.75,.35)):
+        b=slab(rr(4.0,.8,.39),.5,.18,GL);b.parent=a;b.location=(0,1.25-i*1.25,0)
+        c=cyl(O if i!=1 else W,.56,.42,.14,a);c.location=(x,1.25-i*1.25,.42)
+elif kind=='clock':
+    a=emp();a.rotation_euler=R(-16,-22,4);cyl(GL,1.95,.7,.24,a)
+    k=bar(O,1.35,a,90,.34,.3);k.location=(0,.52,.5);k=bar(O,1.05,a,-28,.34,.3);k.location=(.4,-.2,.5)
+    ob('primitive_torus_add',W,a,major_radius=1.62,minor_radius=.07,major_segments=128,minor_segments=20).location=(0,0,.36)
+elif kind=='ok':
+    a=bub(3.9,2.9,GL,None,1);a.location=(-.1,.15,-.3);a.rotation_euler=R(-10,-20,4)
+    e=emp();e.location=(.05,.1,.55);e.rotation_euler=R(-10,-20,4)
+    k=bar(O,2.2,e,48,.5,.46);k.location=(.4,.18,0);k=bar(O,1.2,e,-45,.5,.46);k.location=(-.62,-.28,0)
 else:
     a=bub(3.9,2.9,GL,None,1);a.location=(-.1,.15,-.3);a.rotation_euler=R(-10,-20,4)
     e=emp();e.location=(.1,.15,.55);e.rotation_euler=R(-10,-20,4);bar(O,2.3,e,45,.56,.5);k=bar(O,2.3,e,-45,.56,.5)

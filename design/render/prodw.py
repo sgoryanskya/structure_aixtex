@@ -18,7 +18,7 @@ def rowwall(rows,offs,gx=.28,gy=.28,size=.4):
         y-=H+gy
     g.location=(0,-y/2,0);return P
 if kind=='scout':
-    P=rowwall([["Обещали к пятнице","Спасибо!"],["Продам зимнюю резину R16"],["Ок, понял","*Кого посоветуете?","Хорошо"],["Во сколько завтра собрание?"],["Всем доброе утро","Напишу"]],[.2,-.4,.1,.3,-.2])
+    P=rowwall([["Кто потерял ключи?","Спасибо!","Парковка сегодня закрыта"],["Добрый вечер, соседи","Обещали к пятнице","Спасибо!","Лифт починили?"],["Ищу попутчика до дачи","Продам зимнюю резину R16","А где записаться?"],["Кто на субботник?","Ок, понял","*Кого посоветуете?","Хорошо","Собрание в среду"],["Отдам детскую коляску","Во сколько завтра собрание?","Уже привезли?"],["Воду отключат в десять","Всем доброе утро","Напишу","Нашли котёнка"],["Спасибо, помогло","Когда включат отопление?","Договорились"]],[.4,-.5,-.35,.1,.25,-.3,.2])
     g.rotation_euler=(math.radians(-20),math.radians(-18),math.radians(4));bpy.context.view_layer.update()
     M=mat('ring',color=(.02,.02,.021,1),rough=.22,metal=.0,coat=1,coatr=.05);R=1.95
     L=bpy.data.objects.new('L',None);bpy.context.collection.objects.link(L)
@@ -27,17 +27,17 @@ if kind=='scout':
     hd=ob('primitive_cylinder_add',M,L,radius=.2,depth=2.7,vertices=48);hd.rotation_euler=(math.radians(90),0,math.radians(38));a=math.radians(38);hd.location=(math.sin(a)*(R+1.45),-math.cos(a)*(R+1.45),0)
     bv=hd.modifiers.new('b','BEVEL');bv.width=.09;bv.segments=6
     c=P[0].matrix_world.translation;L.location=(c.x+.05,c.y,c.z+1.9);L.rotation_euler=(math.radians(-12),math.radians(-10),0)
-    cam((.5,-.3,20),(.5,-.3,0),88,dof=17.6,f=1.6)
+    cam((.5,-.3,20),(.5,-.3,0),88*.902,dof=17.6,f=1.6)
 elif kind=='vop':
     N=['Анна','Сергей','Ирина','Олег','Мария','Павел','Ольга','Денис','Елена','Игорь','Юлия','Артём'];k=0;rows=[]
-    A={(5,1):'*Да, расскажите',(3,2):'*Сколько стоит?',(7,2):'*Да, удобно',(2,1):'*Давайте'}
+    A={(5,2):'*Да, расскажите',(3,3):'*Сколько стоит?',(7,3):'*Да, удобно',(2,2):'*Давайте'}
     for r in range(11):
         row=[]
-        for c in range(4): row.append(A.get((r,c)) or f'Добрый день, {N[k%12]}!');k+=1
+        for c in range(6): row.append(A.get((r,c)) or f'Добрый день, {N[k%12]}!');k+=1
         rows.append(row)
     rowwall(rows,[(.7 if r%2 else -.7) for r in range(11)],.3,.3)
     g.rotation_euler=(math.radians(-40),math.radians(-6),math.radians(17));bpy.context.view_layer.update()
-    cam((-.1,.3,19),(-.1,.3,0),70,dof=18.3,f=1.1)
+    cam((-.1,.3,19),(-.1,.3,0),70*.902,dof=18.3,f=1.1)
 else:
     e,ww,hh=msg("23:40",1.55,K,mat('tt',color=(.42,.42,.41,1),rough=.7),d=.5,bev=.16,padx=.6,pady=.5,r=.6);e.location=(-.15,1.5,-1.9);e.rotation_euler=(math.radians(-4),math.radians(-10),math.radians(3))
     B=bpy.data.objects.new('B',None);bpy.context.collection.objects.link(B)
@@ -58,6 +58,6 @@ else:
     lathe([(0,.0),(.13,0),(.13,.3),(.13,.34),(.0,.36)],D).location=(0,0,1.42);lathe([(0,.18),(.22,.17),(.34,.1),(.36,0),(.3,-.08),(0,-.09)],D).location=(0,0,1.82)
     lathe([(0,.1),(1.7,.1),(1.86,.06),(1.92,-.06),(1.92,-.3),(1.86,-.4),(0,-.41)],D).location=(0,0,-.2)
     B.rotation_euler=(math.radians(-66),0,0);B.rotation_euler=(math.radians(-62),math.radians(0),math.radians(-9));B.location=(.35,-1.35,.4)
-    cam((0,.25,17),(0,.25,0),92)
+    cam((0,.25,17),(0,.25,0),92*.902)
 area((-9,7,5),(0,0,0),6,420,(1,.97,.94),1.4);area((10,3,3.4),(1,0,0),1,520,(.93,.96,1),12);area((-2,13,9),(0,0,0),11,420,(1,1,1),2)
 render(out)
