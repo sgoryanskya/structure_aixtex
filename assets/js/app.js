@@ -118,13 +118,10 @@
   }
 
   /* ---------- документы ---------- */
-  const dl = $('#docList');
-  if (dl) dl.innerHTML = Object.entries(DOCS).map(([k, d]) => `<a href="${d.file ? d.file + '" target="_blank" rel="noopener' : '#/documents/' + k}"><b>${ty(d.t)}</b><span>${ty(d.m)}</span></a>`).join('');
   function fillDoc(id, d) {
     $('#docTitle').textContent = ty(d.t);
     $('#docMeta').textContent = ty(d.m);
-    $('#docBody').textContent = d.html ? '' : ty(d.b || '');
-    $('#docHtml').innerHTML = d.html || (d.file ? `<p><a class="btn btn-a" href="${d.file}" target="_blank" rel="noopener">Открыть руководство (PDF)</a></p>` : '');
+    $('#docHtml').innerHTML = d.html;
   }
 
   /* ---------- меню «Решения»: список из трёх продуктов ---------- */
@@ -160,6 +157,9 @@
   /* ---------- роутер ---------- */
   function route() {
     let [path, anchor] = ((location.hash || '#/').slice(1) || '/').split('~'); path = path || '/';
+    /* раздела «Документы» нет: старые ссылки ведут туда, где эти сведения теперь стоят */
+    const old = { '/privacy': '/documents/privacy', '/documents': '/documents/privacy', '/documents/scout-manual': '/ai_scout', '/documents/vop': '/ai_sales', '/documents/vop-manual': '/ai_sales', '/documents/license': '/ai_sales', '/documents/rights': '/ai_sales', '/documents/patents': '/ai_sales', '/documents/pricing': '/ai_sales' }[path];
+    if (old) { location.replace('#' + old); return; }
     let view = $(`.view[data-route="${path}"]`);
     if (!view && path.startsWith('/documents/')) {
       const id = path.split('/')[2], d = DOCS[id];

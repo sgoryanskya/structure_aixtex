@@ -416,3 +416,4 @@ a.card{transition:box-shadow .2s}@media (hover:hover){a.card:hover{box-shadow:in
 @keyframes ck{from{opacity:0;transform:translateY(1rem)}}@media (prefers-reduced-motion:reduce){.ck{animation:none}}
 @media (max-width:700px){.ck{bottom:.75rem;padding:1.125rem 1.25rem 1.25rem}.ck .btn{flex:1}.ck-o{min-height:2.75rem;align-self:flex-start}}
 @media print{.ck{display:none!important}}
+.x-tx+.x-tx{margin-top:1rem}
