@@ -176,7 +176,10 @@
     const de = document.documentElement; de.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); de.style.scrollBehavior = '';
     if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - ($('.hdr').offsetHeight || 72) - 8, behavior: reduce ? 'auto' : 'smooth' }), 60);
   }
-  addEventListener('hashchange', route);
+  /* демонстрация Скаута грузится заранее, как только открыта сама страница: к моменту нажатия «Старт» всё готово */
+  const warm = () => $$('.view.on iframe[loading="lazy"]').forEach(f => { f.loading = 'eager'; });
+  addEventListener('hashchange', () => { route(); if (document.readyState === 'complete') warm(); });
+  addEventListener('load', warm);
   route();
 
   /* ---------- cookie и Яндекс.Метрика ----------

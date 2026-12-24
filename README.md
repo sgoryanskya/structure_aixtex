@@ -23,7 +23,7 @@ docs/scout-manual.pdf    руководство администратора П�
 docs/virtual-sales-manual.pdf
                          руководство администратора ПО «Виртуальный отдел продаж», PDF из файла Word заказчика
 design/render/           сцены Blender, из которых собраны рендеры
-assets/fonts/            Geologica (заголовки и цифры), Inter Tight (текст);
+assets/fonts/            Geologica (заголовки и цифры), Inter Tight (текст); demo-*.woff2: шрифты демонстрации Скаута;
                          все под SIL Open Font License, тексты лицензий рядом
 .claude/skills/          скиллы для дизайна в Claude Code, сайту не нужны (источники в README внутри)
 ```
