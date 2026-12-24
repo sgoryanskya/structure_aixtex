@@ -20,6 +20,8 @@ old-site/                копия прежнего сайта (Tilda) для �
 assets/js/motion.js      прокрутка, вкладки, отчёт с калькулятором, сцена 5% → 95%, линии после подвала
 assets/img/              рендеры сайта (webp)
 docs/scout-manual.pdf    руководство администратора ПО «Скаут», PDF. Чтобы обновить, замените файл под тем же именем
+docs/virtual-sales-manual.pdf
+                         руководство администратора ПО «Виртуальный отдел продаж», PDF из файла Word заказчика
 design/render/           сцены Blender, из которых собраны рендеры
 assets/fonts/            Geologica (заголовки и цифры), Inter Tight (текст);
                          все под SIL Open Font License, тексты лицензий рядом

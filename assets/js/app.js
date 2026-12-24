@@ -158,7 +158,7 @@
   function route() {
     let [path, anchor] = ((location.hash || '#/').slice(1) || '/').split('~'); path = path || '/';
     /* раздела «Документы» нет: старые ссылки ведут туда, где эти сведения теперь стоят */
-    const old = { '/privacy': '/documents/privacy', '/documents': '/documents/privacy', '/documents/scout-manual': '/ai_scout', '/documents/vop': '/ai_sales', '/documents/vop-manual': '/ai_sales', '/documents/license': '/ai_sales', '/documents/rights': '/ai_sales', '/documents/patents': '/ai_sales', '/documents/pricing': '/ai_sales' }[path];
+    const old = { '/privacy': '/documents/privacy', '/documents': '/documents/privacy', '/documents/scout-manual': '/ai_scout', '/documents/vop': '/ai_sales', '/documents/vop-manual': '/ai_sales', '/documents/license': '/ai_sales', '/documents/rights': '/ai_sales', '/documents/patents': '/ai_sales', '/documents/pricing': '/ai_sales', '/documents/spam': '/faq' }[path];
     if (old) { location.replace('#' + old); return; }
     let view = $(`.view[data-route="${path}"]`);
     if (!view && path.startsWith('/documents/')) {
