@@ -119,30 +119,13 @@
 
   /* ---------- документы ---------- */
   const dl = $('#docList');
-  if (dl) dl.innerHTML = Object.entries(DOCS).map(([k, d]) => `<a href="#/documents/${k}"><b>${ty(d.t)}</b><span>${ty(d.m)}</span></a>`).join('');
-  const YA = 'https://disk.360.yandex.ru/i/VUEZJA3MUgSK3w';
+  if (dl) dl.innerHTML = Object.entries(DOCS).map(([k, d]) => `<a href="${d.file ? d.file + '" target="_blank" rel="noopener' : '#/documents/' + k}"><b>${ty(d.t)}</b><span>${ty(d.m)}</span></a>`).join('');
   function fillDoc(id, d) {
     $('#docTitle').textContent = ty(d.t);
-    const meta = $('#docMeta');
-    if (id === 'scout-manual') meta.innerHTML = ty('Редакция от 19.11.2026. Руководство можно <a href="#" data-print>сохранить в PDF</a> или <a href="' + YA + '" target="_blank" rel="noopener">скачать файлом с Яндекс Диска</a>.');
-    else meta.textContent = ty(d.m);
+    $('#docMeta').textContent = ty(d.m);
     $('#docBody').textContent = d.html ? '' : ty(d.b || '');
-    $('#docHtml').innerHTML = d.html || '';
-    $('.doc').classList.toggle('is-man', id === 'scout-manual');
+    $('#docHtml').innerHTML = d.html || (d.file ? `<p><a class="btn btn-a" href="${d.file}" target="_blank" rel="noopener">Открыть руководство (PDF)</a></p>` : '');
   }
-
-  /* ---------- руководство: увеличение рисунков и PDF ---------- */
-  document.addEventListener('click', e => {
-    const pr = e.target.closest('[data-print]'); if (pr) { e.preventDefault(); window.print(); return; }
-    const z = e.target.closest('.man-zoom'); if (!z) return;
-    const img = z.querySelector('img'); const box = document.createElement('div');
-    box.className = 'man-lb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', img.alt);
-    box.innerHTML = `<button type="button" class="man-lb-x" aria-label="Закрыть">✕</button><img src="${img.src}" alt="${esc(img.alt)}">`;
-    const close = () => { box.remove(); document.removeEventListener('keydown', k); z.focus(); };
-    const k = ev => { if (ev.key === 'Escape') close(); };
-    box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('.man-lb-x')) close(); });
-    document.addEventListener('keydown', k); document.body.appendChild(box); box.querySelector('.man-lb-x').focus();
-  });
 
   /* ---------- меню «Решения»: список из трёх продуктов ---------- */
   (function () {
